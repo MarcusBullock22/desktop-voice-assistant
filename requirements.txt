@@ -1,0 +1,3 @@
+openai>=1.75
+SpeechRecognition[audio]
+pyttsx3
