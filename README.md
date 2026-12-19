@@ -1,9 +1,14 @@
-# Desktop voice assistant
+# Jarvis · Desktop voice assistant
 
-Jarvis records one question, transcribes it with Google Speech Recognition, sends the transcript to OpenAI and reads the answer aloud locally.
+Jarvis captures one spoken question, transcribes it through Google Speech Recognition and sends the transcript to OpenAI. Local text-to-speech reads the answer aloud. The process exits after one exchange.
 
-Install PortAudio and a system speech engine if required by your OS. Run `python -m pip install -r requirements.txt`, set OPENAI_API_KEY in the environment, then run `python assistant.py`. Override OPENAI_MODEL to choose another compatible model.
+## Local run
 
-Each invocation opens the microphone once. Audio goes to Google and the transcript goes to OpenAI. API usage can cost money. Avoid sensitive input. There is no background listener or scheduled job.
+The application requires microphone access, a working audio output and `OPENAI_API_KEY` in the process environment. Some systems also need PortAudio and a speech engine. The optional `OPENAI_MODEL` selects a compatible model.
 
-[Original source](https://github.com/MarcusBullock22/Python/tree/70e2b76dd9da0da7d90f86ea507f0b6caaca1157/Jarvis)
+```sh
+python -m pip install -r requirements.txt
+python assistant.py
+```
+
+Audio leaves the device for transcription. OpenAI receives the text and API charges may apply. The assistant has no background listener.
