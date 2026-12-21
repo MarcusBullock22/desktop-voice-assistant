@@ -30,7 +30,8 @@ def smoke(page):
     page.add_init_script("""
       window.spoken=[];
       window.SpeechRecognition=class {
-        start(){this.onresult({results:[[{transcript:window.simulated}]]});}
+        abort(){}
+        start(){const item=[{transcript:window.simulated}];item.isFinal=true;this.onresult({resultIndex:0,results:[item]});}
       };
       window.speechSynthesis.speak=line=>window.spoken.push(line.text);
     """)
@@ -65,10 +66,20 @@ def smoke(page):
     page.click("#send")
     page.wait_for_selector("#speak")
     assert "Planning session" in page.inner_text("#answer")
-    page.click("summary")
+    page.get_by_text("Draft a text", exact=True).click()
     page.fill("#phone", "+1 555 010 1000")
     assert page.get_attribute("#sms", "href") == "sms:+15550101000"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.evaluate("window.simulated='Hey Mai, navigate to Boston'")
+    page.click("#wake")
+    assert page.input_value("#destination") == "Boston"
+    assert not page.is_checked("#wake")
+    page.get_by_text("Voice and personality", exact=True).click()
+    page.select_option("#rate", "1.2")
+    page.select_option("#tone", "witty")
+    page.click("#preview")
+    assert page.evaluate("localStorage.getItem('tone')") == "witty"
+    assert "Mai" in page.evaluate("window.spoken.at(-1)")
     page.click("#lock")
     page.wait_for_selector("#pair")
     assert not errors, errors

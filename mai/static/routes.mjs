@@ -33,3 +33,10 @@ export function messageLink(phone) {
   const number = phone.replace(/[()\s.-]/g, "");
   return /^\+?\d{7,15}$/.test(number) ? "sms:" + number : "";
 }
+
+export function contactShortcut(draft) {
+  return draft.trim()
+    ? "shortcuts://run-shortcut?name=Mai%20Message&input=text&text=" +
+        encodeURIComponent(draft.trim())
+    : "";
+}

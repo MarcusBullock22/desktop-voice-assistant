@@ -84,13 +84,39 @@
               ><textarea id="draft" placeholder="Type or dictate"></textarea>
               <button id="copy">Copy draft</button>
               <a id="sms" hidden>Open Messages</a>
+              <p>
+                <a id="contact" hidden>Choose contact with Mai Message ↗</a>
+              </p>
               <p>Paste in Messages, review and send when parked.</p>
             </details>
           </section>
           <section>
             <h2>Ask Mai</h2>
             <button id="mic">Talk to Mai</button>
+            <label
+              ><input type="checkbox" id="wake" /> Listen for “Hey Mai” for one
+              request</label
+            ><small
+              >While visible, browser speech services may process nearby audio.
+              A recognized request submits automatically.</small
+            >
             <label><input type="checkbox" id="audio" /> Speak replies</label>
+            <details>
+              <summary>Voice and personality</summary>
+              <label for="speaker">Device voice</label
+              ><select id="speaker"></select
+              ><label for="rate">Speaking speed</label
+              ><select id="rate">
+                <option value="0.85">Relaxed</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.2">Brisk</option></select
+              ><label for="tone">AI reply style</label
+              ><select id="tone">
+                <option value="warm">Warm</option>
+                <option value="direct">Direct</option>
+                <option value="witty">A little attitude</option></select
+              ><button id="preview">Preview voice</button>
+            </details>
             <p id="listening" role="status"></p>
             <label id="cloudLabel" hidden
               ><input type="checkbox" id="cloud" /> Use OpenAI recording instead
@@ -108,6 +134,26 @@
               ></textarea>
               <button class="primary" id="send">Ask Mai</button>
             </form>
+            <details>
+              <summary>Conversation memory</summary>
+              <label
+                ><input type="checkbox" id="remember" /> Remember this
+                conversation</label
+              >
+              <p>
+                When enabled, include the shared preference and last four saved
+                exchanges with OpenAI questions. Saved on the PC until cleared.
+              </p>
+              <label for="note">Replace preference</label>
+              <textarea
+                id="note"
+                maxlength="500"
+                placeholder="I prefer examples in Python."
+              ></textarea>
+              <button id="saveNote">Save preference</button>
+              <button id="forget">Clear all memory</button>
+              <p id="memoryStatus" role="status"></p>
+            </details>
             <p id="privacy"></p>
             <div id="answer" aria-live="polite"></div>
             <button id="speak" hidden>▷ Read answer</button>

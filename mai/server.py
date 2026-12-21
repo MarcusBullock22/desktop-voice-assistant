@@ -5,6 +5,7 @@ import os
 import secrets
 import time
 from datetime import datetime
+from pathlib import Path
 from threading import Lock
 from zoneinfo import ZoneInfo
 
@@ -12,16 +13,17 @@ from flask import Flask, abort, request, session
 from openai import OpenAIError
 from werkzeug.exceptions import HTTPException
 
-from voice.responses import generate_gpt_response
+from voice.responses import STYLES, generate_gpt_response
 
-from . import agenda, audio, daybook
+from . import agenda, audio, daybook, reminders, shortcuts
+from .memory import Memory
 
 
-def answer(question):
+def answer(question, tone="warm"):
     from openai import OpenAI
 
     with OpenAI(timeout=30, max_retries=0) as client:
-        return generate_gpt_response(question, client)
+        return generate_gpt_response(question, client, tone)
 
 
 def create_app(settings, key):
@@ -35,6 +37,9 @@ def create_app(settings, key):
         SESSION_COOKIE_SECURE=bool(settings.get("private_host")),
         TRUSTED_HOSTS=["localhost", "127.0.0.1"]
         + ([settings["private_host"]] if settings.get("private_host") else []),
+    )
+    memory = Memory(
+        settings.get("memory_path", Path.home() / ".mai" / "memory.sqlite3")
     )
     cache = {}
     lock = Lock()
@@ -112,10 +117,30 @@ def create_app(settings, key):
                 "now": now.isoformat(),
             }
 
+    @app.post("/api/memory")
+    def edit_memory():
+        data = request.json
+        if not isinstance(data, dict):
+            abort(400)
+        note = data.get("note")
+        clear = data.get("clear") is True
+        if not clear and (not isinstance(note, str) or len(note) > 500):
+            abort(400)
+        if not asking.acquire(False):
+            abort(429)
+        try:
+            memory.update(note, clear)
+            return {"ok": True}
+        finally:
+            asking.release()
+
     @app.post("/api/ask")
     def ask():
         nonlocal last_call
         if not isinstance(request.json, dict):
+            abort(400)
+        tone = request.json.get("tone", "warm")
+        if not isinstance(tone, str) or tone not in STYLES:
             abort(400)
         q = request.json.get("question")
         if not isinstance(q, str) or not 0 < len(q.strip()) <= 2000:
@@ -128,7 +153,12 @@ def create_app(settings, key):
             if time.monotonic() - last_call < 5:
                 abort(429)
             last_call = time.monotonic()
-            return {"answer": answer(q.strip())}
+            use_memory = request.json.get("memory") is True
+            question = q.strip()
+            reply = answer(memory.context(question) if use_memory else question, tone)
+            if use_memory and reply:
+                memory.remember(question, reply)
+            return {"answer": reply}
         except HTTPException:
             raise
         except (OpenAIError, ValueError, OSError):
@@ -137,4 +167,6 @@ def create_app(settings, key):
             asking.release()
 
     audio.register_audio(app)
+    shortcuts.register(app, today)
+    reminders.start(today, settings.get("reminders", {}))
     return app

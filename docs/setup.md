@@ -33,7 +33,7 @@ $env:OPENAI_API_KEY = Read-Host "OpenAI API key" -MaskInput
 .\scripts\Start-Mai.cmd
 ```
 
-The default answer model is gpt-4.1-mini. `OPENAI_MODEL` overrides it. API usage is billed independently from ChatGPT. Questions are single-turn requests with storage disabled. There is no spending cap in the app.
+The default answer model is gpt-4.1-mini. `OPENAI_MODEL` overrides it. API usage is billed independently from ChatGPT. Questions default to single-turn requests with provider response storage disabled. Optional memory adds prior context and can increase usage. There is no spending cap in the app.
 
 Browser speech recognition may use your platform's online speech service. If unsupported, dictate with the keyboard or explicitly enable OpenAI recording. This fallback sends up to 20 seconds of audio (2 MB maximum) through your paired server to gpt-4o-mini-transcribe. Tap Finish recording to stop early. A general question can incur both transcription and answer charges. Mai keeps no recording archive. Playback uses device speech synthesis and may need a tap on iOS.
 
@@ -42,3 +42,27 @@ Browser speech recognition may use your platform's online speech service. If uns
 Provide the same database endpoint as [Daybook](https://github.com/MarcusBullock22/personal-performance-dashboard) through `TURSO_DATABASE_URL` and a dedicated read-only token through `TURSO_AUTH_TOKEN` in the PC environment. Restart Mai. It never initializes or modifies the schema. One query reads whether a daily log exists, workout minutes, study hours and the two matching goal values. Missing goals are skipped.
 
 Choose noon, 5 PM or 8 PM in the Daybook card. Times use the configured calendar zone. A visible reminder appears after the selected time when a check-in or target is outstanding. This is an in-app reminder without push notifications. The schedule and map preference stay in that browser.
+
+## PC reminders
+
+Add this independent table to settings.toml and restart Mai. Omit any individual timing setting to disable that reminder.
+
+```toml
+[reminders]
+enabled = true
+meeting_minutes = 10
+departure_minutes = 35
+daybook_hour = 18
+```
+
+The service checks every minute and shares the five-minute snapshot with the browser. This enables periodic requests to configured feeds and Daybook even when no browser is open. It does not poll OpenAI. The departure window is a fixed buffer in minutes before the meeting. It should be longer than the meeting alert. Events without a location and common online meeting links skip this alert. No live traffic or location tracking is used.
+
+Windows runs [notify.ps1](../mai/notify.ps1) with the current PowerShell policy. Notifications require an interactive desktop and may be suppressed by system settings. Other platforms print to the server console. Alerts omit meeting titles. Restarting the service may repeat an alert. No reminders are delivered while the PC sleeps. The browser's Daybook selector is independent.
+
+## Voice and memory
+
+Wake listening starts only when enabled and is separate from API recording. Browser recognition can send ambient audio to its speech provider. Turn it off in sensitive settings. Recognition varies by browser and pronunciation. The device voice list depends on locally available speech engines. Mai prefers a supported English voice when available. Speed and tone persist per browser.
+
+Memory starts unchecked. Saving a preference writes it locally. Enabling memory sends the shared preference and up to four previous saved exchanges with each new general question. The file `~/.mai/memory.sqlite3` stores plaintext outside the repository. All paired devices share it. Disabling memory stops using and saving exchanges without deleting previous ones. **Clear all memory** removes saved entries from the database. The app cannot delete backups or already processed API requests.
+
+[Set up Siri and contact selection](iphone.md).

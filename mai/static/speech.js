@@ -1,4 +1,4 @@
-// One user gesture starts one turn. Never restart the microphone after an answer.
+import { personalize } from "./personality.js";
 const mic = document.getElementById("mic");
 const output = document.getElementById("audio");
 const state = document.getElementById("listening");
@@ -20,7 +20,7 @@ export function speak(text, manual = false) {
     if (manual) return;
   }
   const line = new SpeechSynthesisUtterance(text);
-  line.lang = "en-US";
+  personalize(line);
   line.onerror = (e) => {
     if (!["interrupted", "canceled"].includes(e.error))
       state.textContent = "Tap Read answer to play audio.";

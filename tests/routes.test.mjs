@@ -27,3 +27,21 @@ test("local requests are routed before OpenAI", () => {
   assert.equal(intent("Text Sam hello").type, "draft");
   assert.equal(intent("How does a join work?").type, "question");
 });
+import { wakeTurn } from "../mai/static/wake.mjs";
+test("wake phrase accepts one command and expires", () => {
+  assert.deepEqual(wakeTurn("I said hey Mai", 100), {});
+  assert.equal(
+    wakeTurn("Hey Mai, read my briefing", 100).text,
+    "read my briefing",
+  );
+  const { deadline } = wakeTurn("Hey Mai!", 100);
+  assert.equal(wakeTurn("How are you?", 500, deadline).text, "How are you?");
+  assert.deepEqual(wakeTurn("unrelated", 8000, deadline), {});
+});
+import { contactShortcut } from "../mai/static/routes.mjs";
+test("Messages handoff only passes draft text", () => {
+  const link = new URL(contactShortcut("12 & 5? #1"));
+  assert.equal(link.searchParams.get("text"), "12 & 5? #1");
+  assert.equal(link.searchParams.get("name"), "Mai Message");
+  assert.equal(contactShortcut(" "), "");
+});

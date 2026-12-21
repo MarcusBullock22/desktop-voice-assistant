@@ -1,4 +1,4 @@
-import { directions, messageLink } from "./routes.mjs";
+import { directions, messageLink, contactShortcut } from "./routes.mjs";
 const el = (id) => document.getElementById(id);
 const set = (id, text) => (el(id).textContent = text);
 function updateRoute() {
@@ -28,7 +28,12 @@ el("copy").onclick = async () => {
     set("copy", "Select and copy");
   }
 };
-el("draft").oninput = () => set("copy", "Copy draft");
+el("draft").oninput = () => {
+  set("copy", "Copy draft");
+  const url = contactShortcut(el("draft").value);
+  el("contact").hidden = !url;
+  el("contact").href = url;
+};
 
 export function choose(address) {
   el("destination").value = address;

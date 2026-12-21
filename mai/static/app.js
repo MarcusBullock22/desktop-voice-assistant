@@ -1,3 +1,4 @@
+import { setupWake } from "./wake.mjs";
 import { render } from "./briefing.js";
 import { enableVoice, speak } from "./speech.js";
 import { intent } from "./commands.mjs";
@@ -103,10 +104,12 @@ function localAction(command) {
   }
   if (!snapshot.ai) return "Set an API key on your PC for general questions.";
 }
-enableVoice((text) => {
+function submitTranscript(text) {
   el("question").value = text;
   el("ask").requestSubmit();
-});
+}
+enableVoice(submitTranscript);
+setupWake(submitTranscript);
 el("ask").onsubmit = async (e) => {
   e.preventDefault();
   const question = el("question").value.trim();
@@ -120,7 +123,15 @@ el("ask").onsubmit = async (e) => {
   el("speak").hidden = true;
   set("answer", "Thinking…");
   try {
-    respond((await api("/api/ask", { question })).answer);
+    respond(
+      (
+        await api("/api/ask", {
+          question,
+          tone: el("tone").value,
+          memory: el("remember").checked,
+        })
+      ).answer,
+    );
   } catch (err) {
     set("answer", err.message);
   } finally {
@@ -136,3 +147,28 @@ function resume() {
 document.addEventListener("visibilitychange", resume);
 setInterval(resume, 300000);
 refresh();
+
+async function editMemory(clear) {
+  if (
+    clear &&
+    !confirm(
+      "Delete saved conversations and preferences for every paired device?",
+    )
+  )
+    return;
+  try {
+    await api(
+      "/api/memory",
+      clear ? { clear: true } : { note: el("note").value },
+    );
+    el("note").value = "";
+    if (clear) el("remember").checked = false;
+    set("memoryStatus", clear ? "Memory cleared." : "Preference saved.");
+  } catch (err) {
+    set("memoryStatus", err.message);
+  }
+}
+el("saveNote").onclick = () => editMemory(false);
+el("forget").onclick = () => editMemory(true);
+el("preview").onclick = () => speak("Hi, I'm Mai. Ready when you are.", true);
+el("preview").disabled = !("speechSynthesis" in window);
