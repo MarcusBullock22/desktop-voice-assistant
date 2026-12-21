@@ -30,8 +30,14 @@ def register(app, zone, invalidate, foods):
         )
         if not isinstance(text, str) or not 0 < len(text.strip()) <= 500:
             abort(400)
+        platform = app.extensions["mai"]
+        custom = dict(foods)
+        if "health" in platform.plugins:
+            custom.update(
+                platform.plugins["health"].favorites(platform.store.records("health"))
+            )
         return {
-            **estimate(text, foods),
+            **estimate(text, custom),
             "day": datetime.now(zone).date().isoformat(),
             "enabled": enabled(),
         }

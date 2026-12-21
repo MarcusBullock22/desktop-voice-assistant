@@ -1,6 +1,6 @@
 // The voice list comes from the device and can arrive after page load.
 const voice = document.getElementById("speaker");
-const tone = document.getElementById("tone");
+
 const speed = document.getElementById("rate");
 const engine = window.speechSynthesis;
 function loadVoices() {
@@ -22,7 +22,7 @@ if (engine) {
   loadVoices();
   engine.addEventListener("voiceschanged", loadVoices);
 }
-for (const field of [tone, speed, voice]) {
+for (const field of [speed, voice]) {
   if (field !== voice)
     field.value = localStorage.getItem(field.id) || field.value;
   field.onchange = () => localStorage.setItem(field.id, field.value);

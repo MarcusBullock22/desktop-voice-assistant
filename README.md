@@ -4,9 +4,15 @@ A personal voice assistant for a Windows desktop and an iPhone Home Screen. One 
 
 [Windows and iPhone guide](docs/windows.md) · [Siri shortcuts](docs/iphone.md) · [Native development source](ios/README.md)
 
+## Personal tools
+
+[Workspace guide](docs/workspace.md) · [Feature modules](mai/plugins) · [Local storage and integrations](mai/platform)
+
+Plan around meetings, review health trends, import spending, prepare engineering work and manage household plans. Try “Plan my day”, “Log 16 ounces of water” or “Draft a Jira ticket for slow queries”. Personal tools store entries on the PC. Daybook remains the destination for confirmed meal totals.
+
 ## Meal logging
 
-Speak a meal, review portions and calories, and add an eating habits memo. A confirmed save adds calories to the Daybook total without replacing prior entries. The local catalog includes eggs, bacon, black coffee and user-defined portions. Other foods require a manual total or a separately confirmed OpenAI estimate. The optional Mai Calories shortcut hands the reviewed amount to Apple Health.
+Speak a meal, review portions and calories, and add an eating habits memo. A confirmed save adds calories to the Daybook total without replacing prior entries. The local catalog includes eggs, bacon, black coffee and user-defined portions. Other foods require a manual total or a separately confirmed AI estimate. The optional Mai Calories shortcut hands the reviewed amount to Apple Health.
 
 ## Start on Windows
 
@@ -34,7 +40,7 @@ Tap **Talk to Mai**, speak once and wait for a response. Voice automatically sub
 | “Navigate to my next meeting” | The meeting location appears for review in the travel panel |
 | “Directions to Union Station” | A link opens Waze, Google Maps or Apple Maps, using this device's preference |
 | “Text 202 555 0123 I am running late” | An editable draft. Check the number, copy the text, open Messages and paste before sending |
-| “Explain a broadcast join” | A single OpenAI API response when configured |
+| “Explain a broadcast join” | An answer from the configured model |
 
 Set up a route before moving. Use Siri or CarPlay for hands-free messaging while driving. Mai has no background wake word, contact access, automatic sending or independent turn-by-turn navigation. The browser's own reminder appears only while the app is visible. The PC must remain awake and reachable.
 
@@ -43,14 +49,14 @@ Set up a route before moving. Use Siri or CarPlay for hands-free messaging while
 | Feature | Behavior |
 | --- | --- |
 | [Hey Mai](mai/static/wake.mjs) | Arm once on a visible page. Say “Hey Mai, read my briefing” or speak within seven seconds of the phrase. Browser recognition may process ambient speech online. Stops after a request or when hidden. |
-| [Conversation memory](mai/memory.py) | Opt in under Ask Mai to share the last four saved question and answer pairs plus a saved preference with OpenAI. The separate opt-in archive retains up to 100 saved turns for local search. Search results stay out of prompts. Clear all memory deletes all three for paired devices. |
+| [Conversation memory](mai/memory.py) | Opt in under Ask Mai to share the last four saved question and answer pairs plus a saved preference with the configured model. The separate opt-in archive retains up to 100 saved turns for local search. Search results stay out of prompts. Clear all memory deletes all three for paired devices. |
 | [PC reminders](mai/reminders.py) | Optional Windows alerts for Daybook, meetings and fixed departure buffers run while the server is open. [Configuration](docs/setup.md#pc-reminders) |
 | [Siri and Messages](docs/iphone.md) | Create two iPhone shortcuts for spoken briefings and contact selection. Review every message before sending. |
-| [Voice and personality](mai/static/personality.js) | Select a device voice, speaking speed and Warm, Direct or A little attitude. Preview plays the voice. Personality affects AI answers. |
+| [Voice and personality](mai/static/personality.js) | Select a device voice and speed. Mai uses dry humor and encouragement, with a straightforward tone for sensitive questions. |
 
 ## Data boundaries
 
-Calendar and Daybook reads share a five-minute cache across devices. Local commands use the current snapshot. Unrecognized questions go to OpenAI when a key is configured, so check dictated text using keyboard input for sensitive requests. Calendar data and planner records are never automatically added to the prompt. Speech providers can receive audio. General questions and optional API recordings can incur charges. When memory is off, no saved conversations are sent. Each API operation has a five-second cooldown and no automatic retries. The app does not read ChatGPT conversations or account memory.
+Calendar and Daybook reads share a five-minute cache across devices. Local commands use the current snapshot. Unrecognized questions go to the configured model, so check dictated text using keyboard input for sensitive requests. Calendar data and planner records are never automatically added to the prompt. Speech providers can receive audio. General questions and optional API recordings can incur charges. When memory is off, no saved conversations are sent. Each API operation has a five-second cooldown and no automatic retries. The app does not read ChatGPT conversations or account memory.
 
 ## Code map
 

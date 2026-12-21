@@ -1,3 +1,5 @@
+import { handleTool } from "./tools/voice.mjs";
+import { setupTools } from "./tools/panel.js";
 import "./nearby.js";
 import { followups } from "./followup.js";
 import { lists } from "./lists.js";
@@ -30,6 +32,17 @@ async function api(path, data) {
     if (path === "/api/today") return;
     throw Error("Check your pairing key.");
   }
+  if (response.status === 402)
+    throw Error(
+      "Monthly request or cost limit reached. Check the PC budget settings.",
+    );
+  if (
+    !response.ok &&
+    response.headers.get("content-type")?.includes("application/json")
+  ) {
+    const body = await response.json();
+    throw Error(body.error || "Request unavailable.");
+  }
   if (!response.ok)
     throw Error(
       response.status === 429
@@ -39,6 +52,7 @@ async function api(path, data) {
   return response.json();
 }
 
+const tools = setupTools(api);
 const listAction = lists(api, respond);
 const food = foodPanel(api, refresh, respond);
 async function refresh() {
@@ -50,6 +64,7 @@ async function loadSnapshot() {
   try {
     const result = await api("/api/today");
     if (result) {
+      if (!snapshot) tools.load();
       snapshot = result;
       el("traffic").hidden = !(
         result.trafficEnabled && result.briefing.destination
@@ -127,6 +142,7 @@ el("ask").onsubmit = async (e) => {
   const question = el("question").value.trim();
   if (!question || el("send").disabled) return;
   const command = intent(question);
+  if (command.type === "tool") return handleTool(tools, command, respond);
   if (command.type === "desktop") {
     if (confirm("Open " + command.app + " on this PC?")) {
       try {
@@ -173,7 +189,7 @@ el("ask").onsubmit = async (e) => {
       (
         await api("/api/ask", {
           question,
-          tone: el("tone").value,
+
           memory: el("remember").checked,
           archive: el("archive").checked,
         })

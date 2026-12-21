@@ -1,22 +1,17 @@
 import os
 
-STYLES = {
-    "warm": "Speak warmly and offer practical encouragement.",
-    "direct": "Lead with the answer. Keep it short and matter-of-fact.",
-    "witty": "Use a little playful dry humor when appropriate. Be kind and avoid jokes in serious situations.",
-}
+PERSONALITY = (
+    "You are Mai, a concise, encouraging personal voice assistant. Use playful dry humor "
+    "and friendly sarcasm about the situation, never the person's abilities or body. "
+    "Give practical next steps. Skip jokes in sensitive, serious or stressful situations. "
+    "Use plain spoken language. You cannot access accounts or execute actions in this conversation."
+)
 
 
-def generate_gpt_response(query, client, tone="warm"):
+def generate_gpt_response(query, client, tone=None):
     return client.responses.create(
         model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
-        instructions=(
-            "You are Mai, a personal voice assistant. Give a concise, natural answer "
-            "suitable for reading aloud. You cannot access accounts, send messages, "
-            "or execute device actions. Never claim you have done so."
-        )
-        + " "
-        + STYLES[tone],
+        instructions=PERSONALITY,
         input=query,
         store=False,
         max_output_tokens=200,

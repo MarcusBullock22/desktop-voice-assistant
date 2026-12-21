@@ -11,6 +11,11 @@ if not errorlevel 1 goto run
 ".venv\Scripts\python.exe" -m pip install -r dependencies\web.txt || goto failed
 copy /y dependencies\web.txt .venv\web.txt >nul
 :run
+if exist "%USERPROFILE%\.mai\credentials.xml" (
+  powershell.exe -NoProfile -Command "& .\scripts\credentials.ps1 -Action Load; if (-not $?) {exit 1}; & .\.venv\Scripts\python.exe -m mai; exit $LASTEXITCODE"
+  if errorlevel 1 goto failed
+  exit /b 0
+)
 ".venv\Scripts\python.exe" -m mai
 if errorlevel 1 goto failed
 exit /b 0

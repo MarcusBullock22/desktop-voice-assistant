@@ -90,7 +90,7 @@ class ServerTests(TestCase):
             {"answer": "ok"},
         )
         self.assertEqual(self.post("/api/ask", question="Hello").status_code, 429)
-        ask.assert_called_once_with("Hello", "warm")
+        ask.assert_called_once_with("Hello", "mai")
 
     @patch.dict(os.environ, {"OPENAI_API_KEY": "fake"})
     @patch("mai.audio.transcribe", return_value="Hi")

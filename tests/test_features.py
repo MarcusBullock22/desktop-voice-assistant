@@ -102,7 +102,7 @@ class PersonalityTests(TestCase):
                 json={"question": "Example?", "memory": True, "tone": "direct"},
                 headers=headers,
             )
-            self.assertEqual(answer.call_args.args[1], "direct")
+            self.assertEqual(answer.call_args.args[1], "mai")
             self.assertIn("Python", answer.call_args.args[0][0]["content"])
             self.assertEqual(
                 c.post(

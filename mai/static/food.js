@@ -65,7 +65,7 @@ export function foodPanel(api, refresh, respond) {
     if (
       !pending ||
       !confirm(
-        "Send your meal description to OpenAI for a rough estimate? API charges may apply. The memo and planner are excluded.",
+        "Send your meal description to the configured AI provider for a rough estimate? API charges may apply. The memo and planner are excluded.",
       )
     )
       return;
@@ -75,7 +75,6 @@ export function foodPanel(api, refresh, respond) {
         question:
           "Give an approximate total in kcal and list assumed portions for this entire meal. Mention uncertainties. Food description: " +
           pending.description,
-        tone: "direct",
         memory: false,
       });
       if (pending === draft)

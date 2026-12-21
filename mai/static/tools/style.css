@@ -1,0 +1,96 @@
+#moduleTabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+#moduleTabs [aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--ink);
+}
+#moduleForms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 0.6rem;
+  margin-top: 1rem;
+  align-items: start;
+}
+#moduleForms details {
+  background: #101c24;
+  border-radius: 12px;
+  padding: 15px;
+}
+#moduleForms summary {
+  margin: 0;
+  color: var(--mint);
+}
+#moduleForms form button {
+  width: 100%;
+  background: #214c47;
+}
+#moduleResult {
+  white-space: pre-wrap;
+  line-height: 1.75;
+  padding: 16px 0;
+  overflow-wrap: anywhere;
+}
+#moduleRecords > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid #354851;
+  padding: 12px 0;
+}
+#moduleRecords {
+  max-height: 340px;
+  overflow: auto;
+}
+#floatMic {
+  position: fixed;
+  right: 16px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  background: #143337;
+  color: #aafce2;
+  border: 1px solid #44837c;
+  box-shadow: 0 6px 24px #0007;
+  border-radius: 32px;
+  z-index: 5;
+  min-width: 88px;
+  width: auto;
+}
+#floatMic span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 15px;
+}
+#floatMic i {
+  width: 3px;
+  height: 5px;
+  background: currentColor;
+  border-radius: 4px;
+}
+#floatMic.active i {
+  animation: pulse 0.55s alternate infinite;
+}
+#floatMic i:nth-child(even) {
+  animation-delay: -0.3s;
+}
+#floatMic i:nth-child(3) {
+  animation-delay: -0.16s;
+}
+@keyframes pulse {
+  to {
+    transform: scaleY(3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #floatMic.active i {
+    animation: none;
+    height: 10px;
+  }
+}
+#workspace {
+  padding-bottom: 85px;
+}

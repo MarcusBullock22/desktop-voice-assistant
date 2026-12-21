@@ -37,6 +37,7 @@ def register_audio(app):
         try:
             if monotonic() - last < 5:
                 abort(429)
+            app.extensions["mai"].reserve("audio")
             last = monotonic()
             try:
                 return {"text": transcribe(data, extension)}

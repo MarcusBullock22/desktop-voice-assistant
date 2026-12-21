@@ -66,3 +66,12 @@ test("daily summary intents and meal confirmations", () => {
     /already counted/,
   );
 });
+test("workspace requests stay local", () => {
+  assert.equal(intent("Log 16 ounces of water").data.ml, "473");
+  assert.equal(intent("I spent $25 at Target").form, "purchase");
+  assert.equal(
+    intent("Draft a Jira ticket for cache misses").data.title,
+    "cache misses",
+  );
+  assert.equal(intent("plan my day").action, "plan");
+});

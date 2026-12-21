@@ -12,6 +12,7 @@
     <link rel="apple-touch-icon" href="/assets/icon.svg" />
     <link rel="stylesheet" href="/assets/style.css" />
     <script type="module" src="/assets/app.js"></script>
+    <link rel="stylesheet" href="/assets/tools/style.css" />
   </head>
   <body>
     <header>
@@ -100,6 +101,12 @@
           <section>
             <h2>Ask Mai</h2>
             <button id="mic">Talk to Mai</button>
+            <button id="floatMic" aria-label="Voice shortcut">
+              Mai
+              <span aria-hidden="true"
+                ><i></i><i></i><i></i><i></i><i></i
+              ></span></button
+            ><button id="silence" hidden>Stop speaking</button>
             <label
               ><input type="checkbox" id="follow" /> Listen for 10 seconds after
               spoken answers</label
@@ -124,11 +131,6 @@
                 <option value="0.85">Relaxed</option>
                 <option value="1" selected>Normal</option>
                 <option value="1.2">Brisk</option></select
-              ><label for="tone">AI reply style</label
-              ><select id="tone">
-                <option value="warm">Warm</option>
-                <option value="direct">Direct</option>
-                <option value="witty">A little attitude</option></select
               ><button id="preview">Preview voice</button>
             </details>
             <p id="listening" role="status"></p>
@@ -156,7 +158,8 @@
               >
               <p>
                 When enabled, include the shared preference and last four saved
-                exchanges with OpenAI questions. Saved on the PC until cleared.
+                exchanges with the selected model. Saved on the PC until
+                cleared.
               </p>
               <label
                 ><input type="checkbox" id="archive" /> Also archive these
@@ -222,6 +225,19 @@
               Runs locally while this page is visible.
             </p>
           </details>
+          <section id="tools" class="full">
+            <div class="tag">My workspace</div>
+            <h2>Personal tools</h2>
+            <nav id="moduleTabs" aria-label="Tools"></nav>
+            <div id="moduleResult" role="status"></div>
+            <div id="moduleForms"></div>
+            <details>
+              <summary>Recent entries</summary>
+              <div id="moduleRecords"></div>
+            </details>
+            <p id="usage"></p>
+            <button id="reloadTools">Refresh workspace</button>
+          </section>
           <section class="full" id="food">
             <h2>Meals & habits</h2>
             <p id="balance"></p>
@@ -233,7 +249,7 @@
             ></textarea>
             <button id="estimate">Estimate locally</button>
             <p id="portions" role="status"></p>
-            <button id="foodAI" hidden>Ask OpenAI for an estimate</button>
+            <button id="foodAI" hidden>Ask AI for an estimate</button>
             <p id="suggestion" role="status"></p>
             <label for="memo">Eating habits memo</label>
             <input

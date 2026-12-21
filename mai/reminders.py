@@ -59,7 +59,7 @@ def notify(message):
     )
 
 
-def start(snapshot, config):
+def start(snapshot, config, platform=None):
     if config.get("enabled") is not True:
         return
     for field, maximum in [
@@ -76,6 +76,10 @@ def start(snapshot, config):
         while True:
             try:
                 current = dict(due(snapshot(), config))
+                if platform is not None:
+                    from .platform.schedule import alerts
+
+                    current.update(alerts(platform, platform.now()))
                 for key, message in current.items():
                     if key not in seen:
                         seen.add(key)

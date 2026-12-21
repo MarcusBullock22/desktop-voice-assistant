@@ -4,6 +4,8 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
+from .platform.search import ranked, vectors
+
 
 class Memory:
     def __init__(self, path):
@@ -58,16 +60,14 @@ class Memory:
                 db.execute("DELETE FROM turns")
                 db.execute("DELETE FROM preferences")
                 db.execute("DELETE FROM archive")
+                vectors.cache_clear()
             else:
                 db.execute("INSERT OR REPLACE INTO preferences VALUES(1,?)", (note,))
 
     def search(self, term):
         """Local results are never appended to the OpenAI prompt automatically."""
         with closing(self.connect()) as db:
-            return [
-                {"question": q, "answer": a}
-                for q, a in db.execute(
-                    "SELECT question,reply FROM archive WHERE instr(lower(question), lower(?)) OR instr(lower(reply), lower(?)) ORDER BY id DESC LIMIT 10",
-                    (term, term),
-                )
-            ]
+            rows = db.execute(
+                "SELECT question,reply FROM archive ORDER BY id DESC LIMIT 100"
+            ).fetchall()
+        return [{"question": q, "answer": a} for q, a in ranked(rows, term)]

@@ -6,24 +6,48 @@ const cloud = document.getElementById("cloud");
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const synth = window.speechSynthesis;
 let cancel = null;
+const shortcut = document.getElementById("floatMic");
+const stop = document.getElementById("silence");
+let active;
+function silence() {
+  if (active) active.onend = null;
+  active = null;
+  stop.hidden = true;
+  shortcut.classList.remove("active");
+  synth?.cancel();
+}
+stop.onclick = silence;
+shortcut.onclick = () => (active ? silence() : mic.click());
 output.checked = !!synth && localStorage.getItem("voice") !== "off";
 output.disabled = !synth;
 output.onchange = () => {
   localStorage.setItem("voice", output.checked ? "on" : "off");
-  if (!output.checked) synth.cancel();
+  if (!output.checked) silence();
 };
 
 export function speak(text, manual = false, finished) {
   if (!synth || (!manual && !output.checked)) return;
   if (synth.speaking) {
-    synth.cancel();
+    silence();
     if (manual) return;
   }
   const line = new SpeechSynthesisUtterance(text);
   personalize(line);
-  if (finished) line.onend = finished;
+  active = line;
+  stop.hidden = false;
+  shortcut.classList.add("active");
+  function clear() {
+    if (active !== line) return false;
+    active = null;
+    stop.hidden = true;
+    shortcut.classList.remove("active");
+    return true;
+  }
+  line.onend = () => {
+    if (clear()) finished?.();
+  };
   line.onerror = (e) => {
-    if (!["interrupted", "canceled"].includes(e.error))
+    if (clear() && !["interrupted", "canceled"].includes(e.error))
       state.textContent = "Tap Read answer to play audio.";
   };
   synth.speak(line);
@@ -105,7 +129,8 @@ export function enableVoice(submit) {
       return;
     }
     busy = true;
-    synth?.cancel();
+    silence();
+    shortcut.classList.add("active");
     state.textContent = "Listening…";
     mic.textContent = "Stop listening";
     try {
@@ -115,6 +140,7 @@ export function enableVoice(submit) {
     } catch (err) {
       state.textContent = err.message;
     } finally {
+      if (!active) shortcut.classList.remove("active");
       busy = false;
       cancel = null;
       mic.textContent = "Talk to Mai";

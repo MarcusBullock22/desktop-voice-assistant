@@ -2,7 +2,16 @@ import { choose } from "./travel.js";
 import { updateReminder } from "./reminders.js";
 const el = (id) => document.getElementById(id);
 const set = (id, text) => (el(id).textContent = text);
-export function render({ agenda, planner, zone, ai, now, briefing }) {
+export function render({
+  agenda,
+  planner,
+  zone,
+  ai,
+  now,
+  cloudAudio,
+  localAI,
+  briefing,
+}) {
   const format = (date, opts) =>
     new Date(date).toLocaleString("en-US", { timeZone: zone, ...opts });
   const hour = Number(now.slice(11, 13));
@@ -74,13 +83,15 @@ export function render({ agenda, planner, zone, ai, now, briefing }) {
     "nudge",
     ready ? planner.message : "Check your Daybook connection on the PC.",
   );
-  el("cloudLabel").hidden = !ai;
-  if (!ai) el("cloud").checked = false;
+  el("cloudLabel").hidden = !cloudAudio;
+  if (!cloudAudio) el("cloud").checked = false;
   set(
     "privacy",
-    ai
-      ? "Voice submits automatically. Browser speech may use online services. General questions go to OpenAI and may incur charges."
-      : "Browser speech may use online services. Ask about your schedule or planner. General questions require an API key.",
+    localAI
+      ? "Questions use your local model. Speech services may process audio online."
+      : ai
+        ? "Voice submits automatically. Browser speech may use online services. General questions go to OpenAI and may incur charges."
+        : "Browser speech may use online services. Ask about your schedule or planner. General questions require a configured model.",
   );
   el("pair").hidden = true;
   el("workspace").hidden = false;

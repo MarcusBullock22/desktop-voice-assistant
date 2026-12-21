@@ -5,3 +5,4 @@ recurring-ical-events>=3.6,<4
 tzdata
 turso-serverless==0.1.0
 openai>=1.75,<3
+pypdf>=6,<8

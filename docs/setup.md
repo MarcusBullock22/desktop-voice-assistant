@@ -61,7 +61,7 @@ Windows runs [notify.ps1](../mai/notify.ps1) with the current PowerShell policy.
 
 ## Voice and memory
 
-Wake listening starts only when enabled and is separate from API recording. Browser recognition can send ambient audio to its speech provider. Turn it off in sensitive settings. Recognition varies by browser and pronunciation. The device voice list depends on locally available speech engines. Mai prefers a supported English voice when available. Speed and tone persist per browser.
+Wake listening starts only when enabled and is separate from API recording. Browser recognition can send ambient audio to its speech provider. Turn it off in sensitive settings. Recognition varies by browser and pronunciation. The device voice list depends on locally available speech engines. Mai prefers a supported English voice when available. Voice and speed persist per browser.
 
 Memory starts unchecked. Saving a preference writes it locally. Enabling memory sends the shared preference and up to four previous saved exchanges with each new general question. The file `~/.mai/memory.sqlite3` stores plaintext outside the repository. All paired devices share it. Disabling memory stops using and saving exchanges without deleting previous ones. **Clear all memory** removes saved entries from the database. The app cannot delete backups or already processed API requests.
 

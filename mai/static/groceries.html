@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mai · Groceries</title>
+    <link rel="stylesheet" href="/assets/style.css" />
+    <script type="module" src="/assets/tools/groceries.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Shared groceries</h1>
+      <form id="join">
+        <label>Grocery key<input type="password" id="key" required /></label
+        ><button>Connect</button>
+      </form>
+      <section id="shared" hidden>
+        <form id="add">
+          <label
+            >Shopping item<input id="item" required maxlength="160" /></label
+          ><button>Add</button>
+        </form>
+        <p id="rows"></p>
+        <button id="reload">Refresh</button> <button id="exit">Lock</button>
+      </section>
+      <p id="notice" role="status"></p>
+    </main>
+  </body>
+</html>

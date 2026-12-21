@@ -42,6 +42,15 @@ def run(page, url):
     page.click("#send")
     page.locator("#listItems button").filter(has_text="milk").click()
     page.locator("#listStatus").filter(has_text="empty").wait_for()
+    page.fill("#question", "Log 250 ml of water")
+    page.click("#send")
+    page.locator("#moduleResult").filter(has_text="250 ml").wait_for()
+    page.fill("#question", "I spent $12.50 at Target")
+    page.click("#send")
+    page.locator(
+        "input[name=merchant],details[open] input[name=label]"
+    ).first.wait_for()
+    assert page.input_value("details[open] input[name=label]") == "Target"
 
 
 def check(folder):

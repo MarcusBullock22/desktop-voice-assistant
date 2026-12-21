@@ -13,11 +13,15 @@ from flask import Flask, abort, request, session
 from openai import OpenAIError
 from werkzeug.exceptions import HTTPException
 
-from voice.responses import STYLES, generate_gpt_response
+from voice.responses import generate_gpt_response
 
 from . import agenda, audio, briefing, daybook, desktop, lists, reminders, shortcuts
 from .meals import routes as meals
 from .memory import Memory
+from .platform import grocery
+from .platform.core import Platform
+from .platform.providers import local_answer
+from .plugins import engineering, family, finance, health, planning
 from .travel import Travel
 
 
@@ -43,6 +47,8 @@ def create_app(settings, key):
     memory = Memory(
         settings.get("memory_path", Path.home() / ".mai" / "memory.sqlite3")
     )
+    platform = Platform(app, memory.path.parent, settings, zone)
+    platform.register([planning, health, finance, engineering, family])
     travel = Travel()
     cache = {}
     lock = Lock()
@@ -70,7 +76,11 @@ def create_app(settings, key):
             or request.headers.get("X-Mai") != "1"
         ):
             abort(403)
-        if request.path.startswith("/api/") and not session.get("paired"):
+        if (
+            request.path.startswith("/api/")
+            and not session.get("paired")
+            and not grocery.allowed()
+        ):
             abort(401)
 
     @app.errorhandler(500)
@@ -117,7 +127,9 @@ def create_app(settings, key):
                 "planner": cache["planner"],
                 "zone": str(zone),
                 "mealWrites": meals.enabled(),
-                "ai": bool(os.getenv("OPENAI_API_KEY")),
+                "ai": bool(os.getenv("OPENAI_API_KEY") or os.getenv("MAI_LOCAL_MODEL")),
+                "localAI": bool(os.getenv("MAI_LOCAL_MODEL")),
+                "cloudAudio": bool(os.getenv("OPENAI_API_KEY")),
                 "now": now.isoformat(),
             }
 
@@ -158,13 +170,10 @@ def create_app(settings, key):
         nonlocal last_call
         if not isinstance(request.json, dict):
             abort(400)
-        tone = request.json.get("tone", "warm")
-        if not isinstance(tone, str) or tone not in STYLES:
-            abort(400)
         q = request.json.get("question")
         if not isinstance(q, str) or not 0 < len(q.strip()) <= 2000:
             abort(400)
-        if not os.getenv("OPENAI_API_KEY"):
+        if not os.getenv("OPENAI_API_KEY") and not os.getenv("MAI_LOCAL_MODEL"):
             abort(503)
         if not asking.acquire(False):
             abort(429)
@@ -174,7 +183,12 @@ def create_app(settings, key):
             last_call = time.monotonic()
             use_memory = request.json.get("memory") is True
             question = q.strip()
-            reply = answer(memory.context(question) if use_memory else question, tone)
+            prompt = memory.context(question) if use_memory else question
+            if os.getenv("MAI_LOCAL_MODEL"):
+                reply = local_answer(prompt)
+            else:
+                platform.reserve("answer")
+                reply = answer(prompt, "mai")
             if use_memory and reply:
                 memory.remember(
                     question, reply, archive=request.json.get("archive") is True
@@ -193,9 +207,11 @@ def create_app(settings, key):
 
     meals.register(app, zone, invalidate, settings.get("foods", {}))
     desktop.register(app, settings)
+    platform.snapshot = today
     travel.register(app, today)
     lists.register(app, memory.path.parent)
+    grocery.register(app)
     audio.register_audio(app)
     shortcuts.register(app, today)
-    reminders.start(today, settings.get("reminders", {}))
+    reminders.start(today, settings.get("reminders", {}), platform)
     return app

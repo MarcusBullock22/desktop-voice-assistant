@@ -1,3 +1,4 @@
+import { toolIntent } from "./tools/voice.mjs";
 // Only explicitly recognized actions can populate device handoffs.
 // Model output is display-only and never runs as a command.
 export function intent(input) {
@@ -5,6 +6,8 @@ export function intent(input) {
     .trim()
     .replace(/^(?:hey\s+)?mai[, ]+/i, "")
     .replace(/[.?!]+$/, "");
+  const tool = toolIntent(text);
+  if (tool) return tool;
   if (
     /^(?:what(?:'s| is) my day (?:looking )?like|how does (?:my day|today) look|what do i have (?:going on )?today|give me (?:my |a )?(?:daily |morning )?briefing)$/i.test(
       text,

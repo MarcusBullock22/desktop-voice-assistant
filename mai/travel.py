@@ -68,6 +68,7 @@ class Travel:
                     return {"minutes": snapshot["tripMinutes"]}
                 if time.monotonic() - self.last < 60:
                     abort(429)
+                app.extensions["mai"].reserve("route")
                 self.last = time.monotonic()
                 try:
                     minutes = driving_minutes(origin, dest)

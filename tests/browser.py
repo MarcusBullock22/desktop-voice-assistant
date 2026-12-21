@@ -79,9 +79,8 @@ def smoke(page):
     assert not page.is_checked("#wake")
     page.get_by_text("Voice and personality", exact=True).click()
     page.select_option("#rate", "1.2")
-    page.select_option("#tone", "witty")
     page.click("#preview")
-    assert page.evaluate("localStorage.getItem('tone')") == "witty"
+    assert page.locator("#tone").count() == 0
     assert "Mai" in page.evaluate("window.spoken.at(-1)")
     page.evaluate(
         "window.simulated='For breakfast I had 2 eggs and a slice of bacon and a coffee'"
