@@ -13,8 +13,8 @@ from mai.server import create_app
 
 def fixture(sources, now):
     event = {
-        "start": (now + timedelta(hours=1)).isoformat(),
-        "end": (now + timedelta(hours=2)).isoformat(),
+        "start": (now.replace(hour=23, minute=59, second=59)).isoformat(),
+        "end": (now + timedelta(days=1)).isoformat(),
         "title": "Planning session",
         "location": "123 Main & First",
         "calendar": "Work",
@@ -49,6 +49,8 @@ def smoke(page):
     for prompt in ["Read my briefing", "Navigate to London", "Hello"]:
         page.evaluate("p=>window.simulated=p", prompt)
         page.click("#mic")
+        if prompt == "Read my briefing":
+            page.locator("#answer").filter(has_text="Planning session").wait_for()
         if prompt == "Hello":
             page.get_by_text("Mock response", exact=True).wait_for()
     assert page.evaluate("window.spoken.at(-1)") == "Mock response"
@@ -65,6 +67,7 @@ def smoke(page):
     page.fill("#question", "Read my briefing")
     page.click("#send")
     page.wait_for_selector("#speak")
+    page.locator("#answer").filter(has_text="Planning session").wait_for()
     assert "Planning session" in page.inner_text("#answer")
     page.get_by_text("Draft a text", exact=True).click()
     page.fill("#phone", "+1 555 010 1000")
@@ -87,6 +90,16 @@ def smoke(page):
     page.get_by_text("About 189 calories.", exact=False).first.wait_for()
     assert page.input_value("#kcal") == "189"
     assert page.is_disabled("#addFood")
+    page.check("#audio")
+    page.check("#follow")
+    page.evaluate("""() => {
+        window.simulated="Stop listening";
+        speechSynthesis.speak=line=>{window.spoken.push(line.text);line.onend?.()};
+    }""")
+    page.fill("#question", "What's my day looking like?")
+    page.click("#send")
+    page.locator("#follow:not(:checked)").wait_for()
+    assert "Planning session" in page.evaluate("window.spoken.at(-1)")
     page.click("#lock")
     page.wait_for_selector("#pair")
     assert not errors, errors

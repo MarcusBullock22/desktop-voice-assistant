@@ -15,9 +15,10 @@ from werkzeug.exceptions import HTTPException
 
 from voice.responses import STYLES, generate_gpt_response
 
-from . import agenda, audio, daybook, reminders, shortcuts
+from . import agenda, audio, briefing, daybook, desktop, lists, reminders, shortcuts
 from .meals import routes as meals
 from .memory import Memory
+from .travel import Travel
 
 
 def answer(question, tone="warm"):
@@ -42,6 +43,7 @@ def create_app(settings, key):
     memory = Memory(
         settings.get("memory_path", Path.home() / ".mai" / "memory.sqlite3")
     )
+    travel = Travel()
     cache = {}
     lock = Lock()
     asking = Lock()
@@ -110,7 +112,7 @@ def create_app(settings, key):
                     planner=daybook.read(now.date().isoformat()),
                     expires=time.monotonic() + 300,
                 )
-            return {
+            data = {
                 "agenda": cache["agenda"],
                 "planner": cache["planner"],
                 "zone": str(zone),
@@ -118,6 +120,14 @@ def create_app(settings, key):
                 "ai": bool(os.getenv("OPENAI_API_KEY")),
                 "now": now.isoformat(),
             }
+
+            data["briefing"] = briefing.build(
+                data, settings.get("reminders", {}).get("departure_minutes", 0)
+            )
+            travel.apply(data)
+            if data.get("tripMinutes"):
+                data["briefing"] = briefing.build(data)
+            return data
 
     @app.post("/api/memory")
     def edit_memory():
@@ -182,6 +192,9 @@ def create_app(settings, key):
             cache.clear()
 
     meals.register(app, zone, invalidate, settings.get("foods", {}))
+    desktop.register(app, settings)
+    travel.register(app, today)
+    lists.register(app, memory.path.parent)
     audio.register_audio(app)
     shortcuts.register(app, today)
     reminders.start(today, settings.get("reminders", {}))

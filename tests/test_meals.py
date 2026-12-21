@@ -108,3 +108,17 @@ class Meals(TestCase):
         self.assertEqual(
             estimate("my sandwich and a coffee", {"my sandwich": 350})["calories"], 352
         )
+
+    def test_multiple_meals_reset_at_day_boundary(self):
+        goal(self.db, 1900)
+        for idx, (amount, total) in enumerate([(189, 289), (510, 799), (700, 1499)]):
+            entry = {**self.entry, "id": str(idx) * 32, "calories": amount}
+            self.assertEqual(append(self.db, "today", entry)["total"], total)
+            self.assertFalse(append(self.db, "today", entry)["added"])
+        self.assertEqual(append(self.db, "tomorrow", self.entry)["total"], 189)
+        self.assertEqual(
+            self.db.execute(
+                "SELECT COUNT(*) FROM milestones WHERE day='today'"
+            ).fetchone()[0],
+            3,
+        )

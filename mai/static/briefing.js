@@ -2,7 +2,7 @@ import { choose } from "./travel.js";
 import { updateReminder } from "./reminders.js";
 const el = (id) => document.getElementById(id);
 const set = (id, text) => (el(id).textContent = text);
-export function render({ agenda, planner, zone, ai, now }) {
+export function render({ agenda, planner, zone, ai, now, briefing }) {
   const format = (date, opts) =>
     new Date(date).toLocaleString("en-US", { timeZone: zone, ...opts });
   const hour = Number(now.slice(11, 13));
@@ -74,14 +74,6 @@ export function render({ agenda, planner, zone, ai, now }) {
     "nudge",
     ready ? planner.message : "Check your Daybook connection on the PC.",
   );
-  const briefing = [
-    el("greeting").textContent,
-    next ? next.title + ", " + time(next) : empty,
-    agenda.failed.length ? "Some calendars could not load." : "",
-    planner.message,
-  ]
-    .filter(Boolean)
-    .join(". ");
   el("cloudLabel").hidden = !ai;
   if (!ai) el("cloud").checked = false;
   set(
@@ -94,5 +86,5 @@ export function render({ agenda, planner, zone, ai, now }) {
   el("workspace").hidden = false;
   el("lock").hidden = false;
   updateReminder(planner, now);
-  return briefing;
+  return briefing.text;
 }

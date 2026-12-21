@@ -42,3 +42,22 @@ After a new save on iPhone, tap **Send … kcal to Mai Calories**. Only the meal
 ## Other iPhone features
 
 [Shortcut setup](iphone.md) covers Siri briefings and composing messages. Select Waze, Google Maps or Apple Maps before opening directions. Existing PC alerts use fixed lead times. The optional [native project](../ios/README.md) is separate from this workflow.
+
+## Daily briefing and meal totals
+
+“What's my day looking like?” reads today's remaining timed events (up to three titles), planner progress and calorie balance. All-day items and tomorrow's events remain on screen. The same summary is available through Mai Briefing in Shortcuts. If the next meeting today has a physical location, “Navigate to my next meeting” prepares the preferred maps link for review. Calendar and Daybook details stay out of the general question prompt for these commands.
+
+“How many calories do I have left?” reads today's logged total and remaining amount, or the amount over your goal. After a confirmed meal the receipt uses the actual total returned by Daybook. With an empty day, 189 kcal for breakfast plus 510 for lunch gives 699 logged and 1,201 remaining against a 1,900 goal. Any earlier entries are included. Health handoffs contain only the new meal.
+
+## Optional controls
+
+- **Follow-up listening** opens a browser microphone turn for up to ten seconds after spoken responses. Say “stop listening” or hide the page to disable it. Surrounding speech may be processed by the browser's speech provider and unrecognized requests may use the paid OpenAI API. Use the existing conversation memory switch for context across general questions.
+- **Lists** supports “Add milk to my shopping list”, “Read my shopping list” and “Add laundry to my household list”. Paired devices share a local lists.sqlite3 file next to the memory database. Tap an item to remove it. Clearing AI memory does not clear lists.
+- **Nearby reminder** uses one coordinate pair and the browser's current location. It displays a reminder when accuracy is within 250 meters and the device is within 250 meters of the target. It ends when hidden or stopped. Coordinates are not sent to the Mai server. This feature requires browser location permission.
+- **Desktop controls** are disabled by default. With Windows loopback-only hosting, set `desktop_controls = true` at the top level in settings.toml, above all tables. “Open Calculator” and “Open Notepad” require confirmation. This control is unavailable with private_host set. Other programs and shell commands are unsupported.
+
+## Traffic checks
+
+By default departure times use your configured fixed buffer. No routing API is called automatically. If you already have a Google Routes API key with billing enabled, supplying `MAI_ROUTES_KEY` on the PC enables a manual traffic check for the next in-person meeting today. Confirm the origin and destination before requesting an estimate. Google receives both addresses and charges may apply.
+
+The estimate uses the current drive time plus ten minutes. It is shared by paired devices and PC reminders for that meeting for 15 minutes. It is a snapshot. Repeat the check when conditions change. Changes of origin require another confirmation, and the service limits new checks to one per minute. After expiry the fixed buffer applies again. Selecting Waze or Apple Maps for navigation does not change the optional traffic provider.

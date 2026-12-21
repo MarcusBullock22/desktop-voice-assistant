@@ -8,6 +8,8 @@ from pathlib import Path
 from threading import Thread
 from time import sleep
 
+from .briefing import in_person
+
 
 def due(snapshot, config):
     now = datetime.fromisoformat(snapshot["now"])
@@ -29,9 +31,7 @@ def due(snapshot, config):
         when = start.strftime("%I:%M %p").lstrip("0")
         lead = config.get("departure_minutes", 0)
         location = event["location"].strip().lower()
-        physical = location and not location.startswith(
-            ("http", "zoom", "teams", "online", "virtual", "microsoft teams")
-        )
+        physical = in_person(location)
         meeting = config.get("meeting_minutes", 0)
         if minutes <= meeting:
             yield ("meeting", key), f"Upcoming meeting at {when}."

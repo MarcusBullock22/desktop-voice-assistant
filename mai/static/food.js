@@ -1,3 +1,4 @@
+import { mealReceipt } from "./totals.mjs";
 import { healthLink } from "./routes.mjs";
 const field = (id) => document.getElementById(id);
 export function foodPanel(api, refresh, respond) {
@@ -111,7 +112,9 @@ export function foodPanel(api, refresh, respond) {
           "Send " + calories + " kcal to Mai Calories on iPhone ↗";
         health.hidden = false;
       }
-      status("Saved. Today's total is " + saved.total + " kcal.");
+      const receipt = mealReceipt(calories, saved);
+      status(receipt);
+      respond(receipt);
       await refresh();
     } catch {
       status(

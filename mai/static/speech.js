@@ -13,7 +13,7 @@ output.onchange = () => {
   if (!output.checked) synth.cancel();
 };
 
-export function speak(text, manual = false) {
+export function speak(text, manual = false, finished) {
   if (!synth || (!manual && !output.checked)) return;
   if (synth.speaking) {
     synth.cancel();
@@ -21,6 +21,7 @@ export function speak(text, manual = false) {
   }
   const line = new SpeechSynthesisUtterance(text);
   personalize(line);
+  if (finished) line.onend = finished;
   line.onerror = (e) => {
     if (!["interrupted", "canceled"].includes(e.error))
       state.textContent = "Tap Read answer to play audio.";

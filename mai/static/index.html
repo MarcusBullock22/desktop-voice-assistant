@@ -63,6 +63,13 @@
           </section>
           <section>
             <h2>On the road</h2>
+            <div hidden id="traffic">
+              <label for="origin">Starting address</label
+              ><input id="origin" maxlength="250" /><button id="eta">
+                Check traffic to next meeting
+              </button>
+              <p id="driveStatus" role="status"></p>
+            </div>
             <label for="provider">Navigate with</label>
             <select id="provider">
               <option>Waze</option>
@@ -93,6 +100,13 @@
           <section>
             <h2>Ask Mai</h2>
             <button id="mic">Talk to Mai</button>
+            <label
+              ><input type="checkbox" id="follow" /> Listen for 10 seconds after
+              spoken answers</label
+            ><small
+              >Nearby speech can submit another question automatically. Say
+              “stop listening” to end.</small
+            >
             <label
               ><input type="checkbox" id="wake" /> Listen for “Hey Mai” for one
               request</label
@@ -169,6 +183,45 @@
             <div id="answer" aria-live="polite"></div>
             <button id="speak" hidden>▷ Read answer</button>
           </section>
+          <section class="full">
+            <h2>Lists</h2>
+            <select id="kind" aria-label="List">
+              <option value="shopping">Shopping</option>
+              <option value="household">Household</option>
+            </select>
+            <input
+              id="newItem"
+              maxlength="160"
+              placeholder="Add an item"
+              aria-label="New item"
+            />
+            <button id="addItem">Add</button>
+            <button id="viewList">Show list</button>
+            <p id="listStatus"></p>
+            <div id="listItems"></div>
+          </section>
+          <details>
+            <summary>Remind me near a place</summary>
+            <input
+              id="task"
+              placeholder="Pick up groceries"
+              aria-label="Reminder"
+            /><input
+              id="lat"
+              type="number"
+              placeholder="Latitude"
+              aria-label="Latitude"
+            /><input
+              id="lon"
+              type="number"
+              placeholder="Longitude"
+              aria-label="Longitude"
+            /><button id="nearStart">Watch within 250 m</button>
+            <button id="nearStop">Stop</button>
+            <p id="nearStatus" role="status">
+              Runs locally while this page is visible.
+            </p>
+          </details>
           <section class="full" id="food">
             <h2>Meals & habits</h2>
             <p id="balance"></p>

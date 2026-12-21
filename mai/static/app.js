@@ -1,3 +1,6 @@
+import "./nearby.js";
+import { followups } from "./followup.js";
+import { lists } from "./lists.js";
 import { foodPanel } from "./food.js";
 import { setupWake } from "./wake.mjs";
 import { render } from "./briefing.js";
@@ -36,17 +39,25 @@ async function api(path, data) {
   return response.json();
 }
 
+const listAction = lists(api, respond);
 const food = foodPanel(api, refresh, respond);
 async function refresh() {
-  if (loading) return;
-  loading = true;
+  if (loading) await loading;
+  loading = loadSnapshot();
+  return loading;
+}
+async function loadSnapshot() {
   try {
     const result = await api("/api/today");
     if (result) {
       snapshot = result;
+      el("traffic").hidden = !(
+        result.trafficEnabled && result.briefing.destination
+      );
       food.update(result);
       briefing = render(result);
       set("error", "");
+      return true;
     }
   } catch {
     set("error", "Cannot reach Mai. The briefing may be stale.");
@@ -72,19 +83,16 @@ el("lock").onclick = async () => {
 function respond(text) {
   set("answer", text);
   el("speak").hidden = !("speechSynthesis" in window);
-  speak(text);
+  speak(text, false, nextTurn);
 }
 function localAction(command) {
+  if (command.type === "calories") return snapshot.briefing.calories;
   if (command.type === "brief") return briefing;
   if (command.type === "planner")
     return snapshot.planner.message || "Daybook is unavailable.";
   if (command.type === "trip") {
     const next = /^(?:my )?next meeting$/i.test(command.value);
-    const location = next
-      ? snapshot.agenda.events.find(
-          (e) => !e.allDay && Date.parse(e.end) > Date.now(),
-        )?.location
-      : command.value;
+    const location = next ? snapshot.briefing.destination : command.value;
     if (!location) return "No meeting address available.";
     choose(location);
     return (
@@ -111,6 +119,7 @@ function submitTranscript(text) {
   el("question").value = text;
   el("ask").requestSubmit();
 }
+const nextTurn = followups(submitTranscript);
 enableVoice(submitTranscript);
 setupWake(submitTranscript);
 el("ask").onsubmit = async (e) => {
@@ -118,6 +127,25 @@ el("ask").onsubmit = async (e) => {
   const question = el("question").value.trim();
   if (!question || el("send").disabled) return;
   const command = intent(question);
+  if (command.type === "desktop") {
+    if (confirm("Open " + command.app + " on this PC?")) {
+      try {
+        await api("/api/desktop", { app: command.app, confirmed: true });
+        respond("Opening " + command.app);
+      } catch {
+        respond(
+          "Desktop controls require a local Windows session and explicit setup.",
+        );
+      }
+    }
+    return;
+  }
+  if (command.type === "list")
+    return listAction(
+      command.kind,
+      command.add ? { add: command.add } : {},
+      true,
+    );
   if (command.type === "goal") {
     el("goal").value = command.value;
     el("goal").scrollIntoView({ block: "center" });
@@ -127,6 +155,11 @@ el("ask").onsubmit = async (e) => {
     return;
   }
   if (command.type === "meal") return food.preview(command.value);
+  if (
+    ["brief", "calories", "planner"].includes(command.type) ||
+    (command.type === "trip" && /next meeting/i.test(command.value))
+  )
+    if (!(await refresh())) return respond("I could not refresh your day.");
   const local = localAction(command);
   if (local) {
     respond(local);
@@ -208,5 +241,43 @@ el("find").onclick = async () => {
     );
   } catch (err) {
     set("memoryStatus", err.message);
+  }
+};
+
+el("eta").onclick = async () => {
+  const origin = el("origin").value.trim(),
+    destination = snapshot.briefing.destination;
+  if (!origin || !destination)
+    return set(
+      "driveStatus",
+      "Choose an origin and a meeting with an address.",
+    );
+  if (
+    !confirm(
+      "Share " +
+        origin +
+        " and " +
+        destination +
+        " with Google Routes? Charges may apply.",
+    )
+  )
+    return;
+  el("eta").disabled = true;
+  try {
+    const { minutes } = await api("/api/traffic", {
+      origin,
+      destination,
+      confirmed: true,
+    });
+    set(
+      "driveStatus",
+      "Google Maps estimate: " + minutes + " minutes. Recheck in 15 minutes.",
+    );
+    await refresh();
+    respond(briefing);
+  } catch (err) {
+    set("driveStatus", err.message);
+  } finally {
+    el("eta").disabled = false;
   }
 };

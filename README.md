@@ -27,7 +27,9 @@ Tap **Talk to Mai**, speak once and wait for a response. Voice automatically sub
 
 | Example | Result |
 | --- | --- |
-| “Read my briefing” | The next calendar event and today's Daybook reminder |
+| “What’s my day looking like?” | Upcoming events today, departure guidance, Daybook and daily calorie totals |
+| “How many calories do I have left?” | Daily calories and remaining goal, including confirmed meals |
+| “Add eggs to my shopping list” | Save to the local shared checklist |
 | “How is my planner?” | Remaining workout and study goals from Daybook |
 | “Navigate to my next meeting” | The meeting location appears for review in the travel panel |
 | “Directions to Union Station” | A link opens Waze, Google Maps or Apple Maps, using this device's preference |
@@ -65,4 +67,4 @@ The original terminal workflow runs with `python -m pip install -r dependencies/
 
 ## Tests
 
-From the repository root, run `python -m unittest discover` and `node --test tests/routes.test.mjs`. The browser suite uses Playwright with mocked speech and API responses. Install it with `python -m pip install playwright` and `python -m playwright install chromium`, then run `python -m tests.browser`. The suite uses temporary localhost sessions without contacting real accounts.
+From the repository root, run `python -m unittest discover` and `node --test tests/routes.test.mjs`. The browser suite uses Playwright with mocked speech and API responses. Install it with `python -m pip install playwright` and `python -m playwright install chromium`, then run `python -m tests.browser` and `python -m tests.browser_meals`. The suite uses temporary localhost sessions without contacting real accounts.

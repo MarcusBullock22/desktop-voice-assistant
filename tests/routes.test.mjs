@@ -53,3 +53,16 @@ test("meal and goal stay local; shortcut receives only confirmed energy", () => 
   assert.equal(link.searchParams.get("text"), "189");
   assert.equal(healthLink("memo"), "");
 });
+import { mealReceipt } from "../mai/static/totals.mjs";
+test("daily summary intents and meal confirmations", () => {
+  assert.equal(intent("Hey Mai, what's my day looking like?").type, "brief");
+  assert.equal(intent("How many calories do I have left?").type, "calories");
+  assert.match(
+    mealReceipt(510, { added: true, total: 799, goal: 1900 }),
+    /799 calories. 1,101 calories remaining/,
+  );
+  assert.match(
+    mealReceipt(510, { added: false, total: 799, goal: 1900 }),
+    /already counted/,
+  );
+});

@@ -5,6 +5,29 @@ export function intent(input) {
     .trim()
     .replace(/^(?:hey\s+)?mai[, ]+/i, "")
     .replace(/[.?!]+$/, "");
+  if (
+    /^(?:what(?:'s| is) my day (?:looking )?like|how does (?:my day|today) look|what do i have (?:going on )?today|give me (?:my |a )?(?:daily |morning )?briefing)$/i.test(
+      text,
+    )
+  )
+    return { type: "brief" };
+  if (
+    /^(?:how many calories|what(?:'s| is) my calorie (?:balance|total)|calories (?:left|remaining)|show my calories)\b/i.test(
+      text,
+    )
+  )
+    return { type: "calories" };
+  const utility = text.match(/^open (?:the )?(calculator|notepad)$/i);
+  if (utility) return { type: "desktop", app: utility[1].toLowerCase() };
+  const list = text.match(
+    /^(?:add (.+?) to|read|show|what's on) (?:my )?(shopping|grocery|household) list$/i,
+  );
+  if (list)
+    return {
+      type: "list",
+      kind: list[2].toLowerCase() === "household" ? "household" : "shopping",
+      add: list[1],
+    };
   const goal = text.match(
     /^(?:set|change) (?:my )?(?:daily )?calorie goal (?:to |at )?([0-9,]+)(?: calories)?$/i,
   );
