@@ -80,6 +80,13 @@ def smoke(page):
     page.click("#preview")
     assert page.evaluate("localStorage.getItem('tone')") == "witty"
     assert "Mai" in page.evaluate("window.spoken.at(-1)")
+    page.evaluate(
+        "window.simulated='For breakfast I had 2 eggs and a slice of bacon and a coffee'"
+    )
+    page.click("#mic")
+    page.get_by_text("About 189 calories.", exact=False).first.wait_for()
+    assert page.input_value("#kcal") == "189"
+    assert page.is_disabled("#addFood")
     page.click("#lock")
     page.wait_for_selector("#pair")
     assert not errors, errors
@@ -87,7 +94,9 @@ def smoke(page):
 
 if __name__ == "__main__":
     with (
-        patch.dict(os.environ, {"OPENAI_API_KEY": "test"}),
+        patch.dict(
+            os.environ, {"OPENAI_API_KEY": "test", "MAI_DAYBOOK_WRITE_TOKEN": ""}
+        ),
         patch("mai.server.answer", return_value="Mock response"),
         patch("mai.server.agenda.agenda", fixture),
         patch("mai.server.daybook.read", return_value={"status": "disconnected"}),

@@ -38,12 +38,13 @@ class BriefingTests(TestCase):
         db = sqlite3.connect(":memory:")
         self.addCleanup(db.close)
         db.executescript("""
-          CREATE TABLE daily_logs(day);
+          CREATE TABLE daily_logs(day,calories);
           CREATE TABLE workouts(day,minutes);
           CREATE TABLE study_sessions(day,hours);
           CREATE TABLE goals(name,value);
+          INSERT INTO goals VALUES ('Calories',1900);
           INSERT INTO goals VALUES ('Workout Minutes',30),('Study Hours',1);
-          INSERT INTO daily_logs VALUES ('2026-01-05');
+          INSERT INTO daily_logs(day) VALUES ('2026-01-05');
           INSERT INTO workouts VALUES ('2026-01-05',15),('2026-01-05',5);
           INSERT INTO study_sessions VALUES ('2026-01-05',1);
           PRAGMA query_only=1;
@@ -51,6 +52,7 @@ class BriefingTests(TestCase):
         self.assertEqual(
             summary(db, "2026-01-05")["message"], "10 workout minutes remaining."
         )
+        self.assertEqual(summary(db, "2026-01-05")["goal"], 1900)
         self.assertIn("checked in", summary(db, "2026-01-06")["message"])
 
 

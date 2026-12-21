@@ -39,7 +39,7 @@ Browser speech recognition may use your platform's online speech service. If uns
 
 ## Daybook
 
-Provide the same database endpoint as [Daybook](https://github.com/MarcusBullock22/personal-performance-dashboard) through `TURSO_DATABASE_URL` and a dedicated read-only token through `TURSO_AUTH_TOKEN` in the PC environment. Restart Mai. It never initializes or modifies the schema. One query reads whether a daily log exists, workout minutes, study hours and the two matching goal values. Missing goals are skipped.
+Provide the same database endpoint as [Daybook](https://github.com/MarcusBullock22/personal-performance-dashboard) through `TURSO_DATABASE_URL` and a dedicated read-only token through `TURSO_AUTH_TOKEN` in the PC environment. Restart Mai. It never initializes or modifies the schema. One query reads whether a daily log exists, workout minutes, study hours, calories and their targets. Optional writes are configured separately in the [Windows guide](windows.md). Missing goals are skipped.
 
 Choose noon, 5 PM or 8 PM in the Daybook card. Times use the configured calendar zone. A visible reminder appears after the selected time when a check-in or target is outstanding. This is an in-app reminder without push notifications. The schedule and map preference stay in that browser.
 

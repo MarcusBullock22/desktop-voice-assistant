@@ -45,3 +45,11 @@ test("Messages handoff only passes draft text", () => {
   assert.equal(link.searchParams.get("name"), "Mai Message");
   assert.equal(contactShortcut(" "), "");
 });
+import { healthLink } from "../mai/static/routes.mjs";
+test("meal and goal stay local; shortcut receives only confirmed energy", () => {
+  assert.equal(intent("For breakfast I had 2 eggs and a coffee").type, "meal");
+  assert.equal(intent("Set my daily calorie goal to 1,900").value, "1900");
+  const link = new URL(healthLink(189));
+  assert.equal(link.searchParams.get("text"), "189");
+  assert.equal(healthLink("memo"), "");
+});

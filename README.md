@@ -2,6 +2,12 @@
 
 A personal voice assistant for a Windows desktop and an iPhone Home Screen. One Python process runs on your PC. The browser handles speech, displays the next two calendar days and prepares navigation and Messages handoffs.
 
+[Windows and iPhone guide](docs/windows.md) · [Siri shortcuts](docs/iphone.md) · [Native development source](ios/README.md)
+
+## Meal logging
+
+Speak a meal, review portions and calories, and add an eating habits memo. A confirmed save adds calories to the Daybook total without replacing prior entries. The local catalog includes eggs, bacon, black coffee and user-defined portions. Other foods require a manual total or a separately confirmed OpenAI estimate. The optional Mai Calories shortcut hands the reviewed amount to Apple Health.
+
 ## Start on Windows
 
 With Python 3.12 installed, double-click [Start-Mai.cmd](scripts/Start-Mai.cmd). It creates a local virtual environment and installs dependencies on first use or when the dependency list changes. Open [Mai on this PC](http://127.0.0.1:8765) and paste the private pairing key printed in the terminal. Keep the process running. A restart invalidates every pairing.
@@ -35,7 +41,7 @@ Set up a route before moving. Use Siri or CarPlay for hands-free messaging while
 | Feature | Behavior |
 | --- | --- |
 | [Hey Mai](mai/static/wake.mjs) | Arm once on a visible page. Say “Hey Mai, read my briefing” or speak within seven seconds of the phrase. Browser recognition may process ambient speech online. Stops after a request or when hidden. |
-| [Conversation memory](mai/memory.py) | Opt in under Ask Mai to share the last four saved question and answer pairs plus a saved preference with OpenAI. Clear all memory deletes both for all paired devices. |
+| [Conversation memory](mai/memory.py) | Opt in under Ask Mai to share the last four saved question and answer pairs plus a saved preference with OpenAI. The separate opt-in archive retains up to 100 saved turns for local search. Search results stay out of prompts. Clear all memory deletes all three for paired devices. |
 | [PC reminders](mai/reminders.py) | Optional Windows alerts for Daybook, meetings and fixed departure buffers run while the server is open. [Configuration](docs/setup.md#pc-reminders) |
 | [Siri and Messages](docs/iphone.md) | Create two iPhone shortcuts for spoken briefings and contact selection. Review every message before sending. |
 | [Voice and personality](mai/static/personality.js) | Select a device voice, speaking speed and Warm, Direct or A little attitude. Preview plays the voice. Personality affects AI answers. |

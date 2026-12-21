@@ -5,6 +5,16 @@ export function intent(input) {
     .trim()
     .replace(/^(?:hey\s+)?mai[, ]+/i, "")
     .replace(/[.?!]+$/, "");
+  const goal = text.match(
+    /^(?:set|change) (?:my )?(?:daily )?calorie goal (?:to |at )?([0-9,]+)(?: calories)?$/i,
+  );
+  if (goal) return { type: "goal", value: goal[1].replaceAll(",", "") };
+  if (
+    /^(?:(?:for )?(?:breakfast|lunch|dinner|snack)\b|i (?:ate|had|drank) |log (?:my )?(?:meal|breakfast|lunch|dinner|snack)\b)/i.test(
+      text,
+    )
+  )
+    return { type: "meal", value: text };
   if (
     /^(?:what(?:'s| is) (?:on )?my (?:agenda|schedule)|read (?:my )?briefing|(?:what|when)(?:'s| is) my next (?:meeting|appointment)|(?:show|read) my meetings)(?: today)?$/i.test(
       text,

@@ -16,6 +16,7 @@ from werkzeug.exceptions import HTTPException
 from voice.responses import STYLES, generate_gpt_response
 
 from . import agenda, audio, daybook, reminders, shortcuts
+from .meals import routes as meals
 from .memory import Memory
 
 
@@ -113,6 +114,7 @@ def create_app(settings, key):
                 "agenda": cache["agenda"],
                 "planner": cache["planner"],
                 "zone": str(zone),
+                "mealWrites": meals.enabled(),
                 "ai": bool(os.getenv("OPENAI_API_KEY")),
                 "now": now.isoformat(),
             }
@@ -133,6 +135,13 @@ def create_app(settings, key):
             return {"ok": True}
         finally:
             asking.release()
+
+    @app.post("/api/memory/search")
+    def search():
+        term = request.json.get("term") if isinstance(request.json, dict) else None
+        if not isinstance(term, str) or len(term) > 100:
+            abort(400)
+        return {"results": memory.search(term.strip())}
 
     @app.post("/api/ask")
     def ask():
@@ -157,7 +166,9 @@ def create_app(settings, key):
             question = q.strip()
             reply = answer(memory.context(question) if use_memory else question, tone)
             if use_memory and reply:
-                memory.remember(question, reply)
+                memory.remember(
+                    question, reply, archive=request.json.get("archive") is True
+                )
             return {"answer": reply}
         except HTTPException:
             raise
@@ -166,6 +177,11 @@ def create_app(settings, key):
         finally:
             asking.release()
 
+    def invalidate():
+        with lock:
+            cache.clear()
+
+    meals.register(app, zone, invalidate, settings.get("foods", {}))
     audio.register_audio(app)
     shortcuts.register(app, today)
     reminders.start(today, settings.get("reminders", {}))

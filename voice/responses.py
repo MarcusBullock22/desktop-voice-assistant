@@ -1,6 +1,5 @@
 import os
 
-
 STYLES = {
     "warm": "Speak warmly and offer practical encouragement.",
     "direct": "Lead with the answer. Keep it short and matter-of-fact.",

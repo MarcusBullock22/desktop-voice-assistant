@@ -40,3 +40,9 @@ export function contactShortcut(draft) {
         encodeURIComponent(draft.trim())
     : "";
 }
+
+// Only the energy amount crosses into Shortcuts, never the meal or memo.
+export function healthLink(kcal) {
+  if (!Number.isSafeInteger(kcal) || kcal < 1 || kcal > 50000) return "";
+  return "shortcuts://run-shortcut?name=Mai%20Calories&input=text&text=" + kcal;
+}

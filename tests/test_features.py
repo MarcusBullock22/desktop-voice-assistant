@@ -110,3 +110,18 @@ class PersonalityTests(TestCase):
                 ).status_code,
                 200,
             )
+
+
+class ArchiveTests(TestCase):
+    def test_history_stays_out_of_context(self):
+        with TemporaryDirectory() as folder:
+            store = Memory(Path(folder) / "test.sqlite")
+            store.remember("Never archived", "ok")
+            for i in range(101):
+                store.remember(f"Archived {i}", "ok", archive=True)
+            self.assertFalse(store.search("Never archived"))
+            self.assertFalse(store.search("Archived 0"))
+            self.assertEqual(len(store.search("Archived 25")), 1)
+            self.assertNotIn("Archived 25", str(store.context("hello")))
+            store.update(None, True)
+            self.assertFalse(store.search(""))

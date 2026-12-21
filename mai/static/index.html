@@ -144,6 +144,17 @@
                 When enabled, include the shared preference and last four saved
                 exchanges with OpenAI questions. Saved on the PC until cleared.
               </p>
+              <label
+                ><input type="checkbox" id="archive" /> Also archive these
+                remembered turns locally (last 100)</label
+              >
+              <input
+                id="term"
+                placeholder="Search saved turns"
+                maxlength="100"
+                aria-label="Search saved turns"
+              /><button id="find">Search archive</button>
+              <div id="matches"></div>
               <label for="note">Replace preference</label>
               <textarea
                 id="note"
@@ -157,6 +168,34 @@
             <p id="privacy"></p>
             <div id="answer" aria-live="polite"></div>
             <button id="speak" hidden>▷ Read answer</button>
+          </section>
+          <section class="full" id="food">
+            <h2>Meals & habits</h2>
+            <p id="balance"></p>
+            <label for="meal">What did you eat?</label>
+            <textarea
+              id="meal"
+              maxlength="500"
+              placeholder="For breakfast I had two eggs, a slice of bacon and a coffee"
+            ></textarea>
+            <button id="estimate">Estimate locally</button>
+            <p id="portions" role="status"></p>
+            <button id="foodAI" hidden>Ask OpenAI for an estimate</button>
+            <p id="suggestion" role="status"></p>
+            <label for="memo">Eating habits memo</label>
+            <input
+              id="memo"
+              maxlength="500"
+              placeholder="How did you feel after eating?"
+            />
+            <label for="kcal">Calories to add</label>
+            <input id="kcal" type="number" min="1" inputmode="numeric" />
+            <button id="addFood" disabled>Confirm and add to Daybook</button>
+            <p><a hidden id="health">Log this meal in Apple Health ↗</a></p>
+            <label for="goal">Daily calorie goal</label>
+            <input id="goal" type="number" min="1" inputmode="numeric" />
+            <button id="changeGoal" disabled>Save daily goal</button>
+            <p id="foodStatus" role="status"></p>
           </section>
           <section class="full">
             <h2>Today &amp; tomorrow</h2>

@@ -82,7 +82,9 @@ def start(snapshot, config):
                         notify(message)
                 seen.intersection_update(current)
             except (OSError, subprocess.SubprocessError, ValueError):
-                logging.warning("Mai could not refresh or display a reminder.")
+                logging.getLogger(__name__).warning(
+                    "Mai could not refresh or display a reminder."
+                )
             sleep(60)
 
     Thread(target=worker, name="mai-reminders", daemon=True).start()

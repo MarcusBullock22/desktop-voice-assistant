@@ -1,4 +1,4 @@
-"""Only daily totals and two targets cross the Daybook boundary."""
+"""Only daily totals and targets cross the Daybook boundary."""
 
 import os
 import re
@@ -14,11 +14,13 @@ def summary(db, day):
             (SELECT COALESCE(SUM(minutes),0) FROM workouts WHERE day=?),
             (SELECT COALESCE(SUM(hours),0) FROM study_sessions WHERE day=?),
             (SELECT value FROM goals WHERE name='Workout Minutes'),
-            (SELECT value FROM goals WHERE name='Study Hours')
+            (SELECT value FROM goals WHERE name='Study Hours'),
+            (SELECT calories FROM daily_logs WHERE day=?),
+            (SELECT value FROM goals WHERE name='Calories')
         """,
-        (day, day, day),
+        (day, day, day, day),
     ).fetchone()
-    logged, work, study, work_goal, study_goal = row
+    logged, work, study, work_goal, study_goal, calories, calorie_goal = row
     prompts = []
     if not logged:
         prompts.append("You haven't checked in today.")
@@ -36,6 +38,8 @@ def summary(db, day):
         "message": " ".join(prompts) or "You're caught up on your logged targets.",
         "work": work,
         "study": study,
+        "calories": calories,
+        "goal": calorie_goal,
     }
 
 

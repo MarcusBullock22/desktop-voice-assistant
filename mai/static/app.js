@@ -1,3 +1,4 @@
+import { foodPanel } from "./food.js";
 import { setupWake } from "./wake.mjs";
 import { render } from "./briefing.js";
 import { enableVoice, speak } from "./speech.js";
@@ -35,6 +36,7 @@ async function api(path, data) {
   return response.json();
 }
 
+const food = foodPanel(api, refresh, respond);
 async function refresh() {
   if (loading) return;
   loading = true;
@@ -42,6 +44,7 @@ async function refresh() {
     const result = await api("/api/today");
     if (result) {
       snapshot = result;
+      food.update(result);
       briefing = render(result);
       set("error", "");
     }
@@ -114,7 +117,17 @@ el("ask").onsubmit = async (e) => {
   e.preventDefault();
   const question = el("question").value.trim();
   if (!question || el("send").disabled) return;
-  const local = localAction(intent(question));
+  const command = intent(question);
+  if (command.type === "goal") {
+    el("goal").value = command.value;
+    el("goal").scrollIntoView({ block: "center" });
+    respond(
+      "Review your daily goal of " + command.value + " calories before saving.",
+    );
+    return;
+  }
+  if (command.type === "meal") return food.preview(command.value);
+  const local = localAction(command);
   if (local) {
     respond(local);
     return;
@@ -129,6 +142,7 @@ el("ask").onsubmit = async (e) => {
           question,
           tone: el("tone").value,
           memory: el("remember").checked,
+          archive: el("archive").checked,
         })
       ).answer,
     );
@@ -162,7 +176,10 @@ async function editMemory(clear) {
       clear ? { clear: true } : { note: el("note").value },
     );
     el("note").value = "";
-    if (clear) el("remember").checked = false;
+    if (clear) {
+      el("remember").checked = el("archive").checked = false;
+      el("matches").replaceChildren();
+    }
     set("memoryStatus", clear ? "Memory cleared." : "Preference saved.");
   } catch (err) {
     set("memoryStatus", err.message);
@@ -172,3 +189,24 @@ el("saveNote").onclick = () => editMemory(false);
 el("forget").onclick = () => editMemory(true);
 el("preview").onclick = () => speak("Hi, I'm Mai. Ready when you are.", true);
 el("preview").disabled = !("speechSynthesis" in window);
+
+el("find").onclick = async () => {
+  try {
+    const { results } = await api("/api/memory/search", {
+      term: el("term").value,
+    });
+    el("matches").replaceChildren(
+      ...results.map((entry) => {
+        const p = document.createElement("p");
+        p.textContent = entry.question + " — " + entry.answer;
+        return p;
+      }),
+    );
+    set(
+      "memoryStatus",
+      results.length ? "Latest matches" : "No saved matches.",
+    );
+  } catch (err) {
+    set("memoryStatus", err.message);
+  }
+};
