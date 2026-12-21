@@ -1,0 +1,101 @@
+"""Run with python -m tests.browser and locally installed Playwright Chromium."""
+
+import os
+from datetime import timedelta
+from threading import Thread
+from unittest.mock import patch
+
+from playwright.sync_api import sync_playwright
+from werkzeug.serving import make_server
+
+from mai.server import create_app
+
+
+def fixture(sources, now):
+    event = {
+        "start": (now + timedelta(hours=1)).isoformat(),
+        "end": (now + timedelta(hours=2)).isoformat(),
+        "title": "Planning session",
+        "location": "123 Main & First",
+        "calendar": "Work",
+        "allDay": False,
+    }
+    return {"events": [event], "failed": [], "configured": True}
+
+
+def smoke(page):
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.set_default_timeout(5000)
+    page.add_init_script("""
+      window.spoken=[];
+      window.SpeechRecognition=class {
+        start(){this.onresult({results:[[{transcript:window.simulated}]]});}
+      };
+      window.speechSynthesis.speak=line=>window.spoken.push(line.text);
+    """)
+    page.goto(url)
+    page.fill("#key", "test")
+    page.click("#pair button")
+    page.click("#route")
+    for provider, host in [
+        ("Google Maps", "google.com"),
+        ("Apple Maps", "apple.com"),
+        ("Waze", "waze.com"),
+    ]:
+        page.select_option("#provider", label=provider)
+        assert host in page.get_attribute("#go", "href")
+    for prompt in ["Read my briefing", "Navigate to London", "Hello"]:
+        page.evaluate("p=>window.simulated=p", prompt)
+        page.click("#mic")
+        if prompt == "Hello":
+            page.get_by_text("Mock response", exact=True).wait_for()
+    assert page.evaluate("window.spoken.at(-1)") == "Mock response"
+    assert page.input_value("#destination") == "London"
+    page.uncheck("#audio")
+    page.fill("#question", "Read my briefing")
+    page.click("#send")
+    assert page.evaluate("window.spoken.length") == 3
+    page.click("#speak")
+    assert page.evaluate("window.spoken.length") == 4
+    page.fill("#question", "Hello")
+    page.click("#send")
+    page.get_by_text("Please wait a few seconds", exact=False).wait_for()
+    page.fill("#question", "Read my briefing")
+    page.click("#send")
+    page.wait_for_selector("#speak")
+    assert "Planning session" in page.inner_text("#answer")
+    page.click("summary")
+    page.fill("#phone", "+1 555 010 1000")
+    assert page.get_attribute("#sms", "href") == "sms:+15550101000"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.click("#lock")
+    page.wait_for_selector("#pair")
+    assert not errors, errors
+
+
+if __name__ == "__main__":
+    with (
+        patch.dict(os.environ, {"OPENAI_API_KEY": "test"}),
+        patch("mai.server.answer", return_value="Mock response"),
+        patch("mai.server.agenda.agenda", fixture),
+        patch("mai.server.daybook.read", return_value={"status": "disconnected"}),
+    ):
+        server = make_server("127.0.0.1", 0, create_app({}, "test"), threaded=True)
+        url = f"http://127.0.0.1:{server.server_port}"
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with sync_playwright() as pw:
+                browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+                for width in [390, 1366]:
+                    if width > 390:
+                        import time
+
+                        time.sleep(5)
+                    page = browser.new_page(viewport={"width": width, "height": 844})
+                    smoke(page)
+                    page.close()
+                    print(width, "passed")
+                browser.close()
+        finally:
+            server.shutdown()

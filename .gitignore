@@ -3,3 +3,7 @@
 __pycache__/
 *.xlsx
 *.wav
+*.ics
+settings.toml
+.mai/
+*.pem

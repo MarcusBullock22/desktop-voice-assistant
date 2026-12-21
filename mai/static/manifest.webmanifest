@@ -1,0 +1,12 @@
+{
+  "name": "Mai · Personal assistant",
+  "short_name": "Mai",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#10191e",
+  "theme_color": "#10191e",
+  "icons": [
+    { "src": "/assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

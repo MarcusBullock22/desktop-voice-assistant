@@ -1,0 +1,138 @@
+import { render } from "./briefing.js";
+import { enableVoice, speak } from "./speech.js";
+import { intent } from "./commands.mjs";
+import { choose } from "./travel.js";
+const el = (id) => document.getElementById(id);
+const set = (id, text) => (el(id).textContent = text);
+let snapshot;
+let briefing = "",
+  loading = false;
+
+async function api(path, data) {
+  const response = await fetch(
+    path,
+    data
+      ? {
+          method: "POST",
+          headers: { "X-Mai": "1", "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        }
+      : {},
+  );
+  if (response.status === 401) {
+    if (!el("workspace").hidden) location.reload();
+    el("pair").hidden = false;
+    if (path === "/api/today") return;
+    throw Error("Check your pairing key.");
+  }
+  if (!response.ok)
+    throw Error(
+      response.status === 429
+        ? "Please wait a few seconds before asking again."
+        : "Mai could not complete that request.",
+    );
+  return response.json();
+}
+
+async function refresh() {
+  if (loading) return;
+  loading = true;
+  try {
+    const result = await api("/api/today");
+    if (result) {
+      snapshot = result;
+      briefing = render(result);
+      set("error", "");
+    }
+  } catch {
+    set("error", "Cannot reach Mai. The briefing may be stale.");
+    briefing = "Unable to refresh.";
+  } finally {
+    loading = false;
+  }
+}
+el("pair").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api("/pair", { key: el("key").value.trim() });
+    el("key").value = "";
+    await refresh();
+  } catch (err) {
+    set("error", err.message);
+  }
+};
+el("lock").onclick = async () => {
+  await api("/api/lock", {});
+  location.reload();
+};
+function respond(text) {
+  set("answer", text);
+  el("speak").hidden = !("speechSynthesis" in window);
+  speak(text);
+}
+function localAction(command) {
+  if (command.type === "brief") return briefing;
+  if (command.type === "planner")
+    return snapshot.planner.message || "Daybook is unavailable.";
+  if (command.type === "trip") {
+    const next = /^(?:my )?next meeting$/i.test(command.value);
+    const location = next
+      ? snapshot.agenda.events.find(
+          (e) => !e.allDay && Date.parse(e.end) > Date.now(),
+        )?.location
+      : command.value;
+    if (!location) return "No meeting address available.";
+    choose(location);
+    return (
+      "Ready for " +
+      location +
+      ". Confirm the address in " +
+      el("provider").value +
+      "."
+    );
+  }
+  if (command.type === "draft") {
+    const parts = command.value.match(/^(\+?[\d ()-]{7,})[, ]+(.+)$/);
+    const phone = el("phone");
+    phone.value = parts ? parts[1] : "";
+    phone.dispatchEvent(new Event("input"));
+    el("draft").value = parts ? parts[2] : command.value;
+    el("draft").dispatchEvent(new Event("input"));
+    document.querySelector("details").open = true;
+    return "Draft ready. Check the recipient and message before sending.";
+  }
+  if (!snapshot.ai) return "Set an API key on your PC for general questions.";
+}
+enableVoice((text) => {
+  el("question").value = text;
+  el("ask").requestSubmit();
+});
+el("ask").onsubmit = async (e) => {
+  e.preventDefault();
+  const question = el("question").value.trim();
+  if (!question || el("send").disabled) return;
+  const local = localAction(intent(question));
+  if (local) {
+    respond(local);
+    return;
+  }
+  el("send").disabled = el("mic").disabled = true;
+  el("speak").hidden = true;
+  set("answer", "Thinking…");
+  try {
+    respond((await api("/api/ask", { question })).answer);
+  } catch (err) {
+    set("answer", err.message);
+  } finally {
+    el("send").disabled = el("mic").disabled = false;
+  }
+};
+el("read").hidden = !("speechSynthesis" in window);
+el("read").onclick = () => speak(briefing, true);
+el("speak").onclick = () => speak(el("answer").textContent, true);
+function resume() {
+  if (!document.hidden && !el("workspace").hidden) refresh();
+}
+document.addEventListener("visibilitychange", resume);
+setInterval(resume, 300000);
+refresh();

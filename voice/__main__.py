@@ -8,6 +8,7 @@ def main():
     import pyttsx3
     from openai import OpenAI
 
+    print("Mai · Speak your question")
     client = OpenAI(timeout=30, max_retries=0)
     command = listen_google().strip()
     if command:
